@@ -1,76 +1,95 @@
-
-name: SCHOLARA CD - Publish & Deploy to Azure
+```yaml
+name: SCHOLARA CD - Build, Publish and Deploy
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
-env:
-  DOCKERHUB_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/scholara
-  AZURE_WEBAPP_NAME: ${{ secrets.AZURE_WEBAPP_NAME }}
-
 jobs:
-  build-push-deploy:
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Source Code
+      # 1. Get project code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Set up Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Run Backend Tests
+      # 3. Install dependencies and test backend
+      - name: Install dependencies and run tests
         run: |
-          pip install --upgrade pip
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
           pytest -v tests/
 
+      # 4. Set up Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Build Frontend
+      # 5. Build frontend
+      - name: Build frontend
         run: |
           npm install
           npm run lint
           npm run build
 
-      - name: Log in to Docker Hub
+      # 6. Login to Docker Hub
+      - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and Push Docker Image
+      # 7. Build and publish Docker image
+      - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            ${{ env.DOCKERHUB_IMAGE }}:${{ github.sha }}
-            ${{ env.DOCKERHUB_IMAGE }}:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/scholara:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/scholara:latest
 
-      - name: Log in to Azure
+      # 8. Login to Azure
+      - name: Login to Azure
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Deploy to Azure App Service
+      # 9. Deploy Docker image to Azure
+      - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
         with:
-          app-name: ${{ env.AZURE_WEBAPP_NAME }}
-          images: ${{ env.DOCKERHUB_IMAGE }}:${{ github.sha }}
+          app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/scholara:${{ github.sha }}
 
-      - name: Verify Deployment
+      # 10. Verify website availability
+      - name: Verify deployment
         run: |
-          echo "Checking SCHOLARA deployment..."
-          curl -f "https://${AZURE_WEBAPP_NAME}.azurewebsites.net" --retry 6 --retry-delay 10
+          URL="https://scholara-zayed-f0hzeefheegrcbbf.centralindia-01.azurewebsites.net"
 
+          for i in $(seq 1 18); do
+            if curl -fsS "$URL" -o /dev/null; then
+              echo "SCHOLARA deployment verified successfully!"
+              exit 0
+            fi
+
+            echo "Waiting for application to start..."
+            sleep 10
+          done
+
+          echo "Website did not become available."
+          exit 1
+```
