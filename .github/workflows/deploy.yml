@@ -62,12 +62,12 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Deploy container to Azure App Service
-        uses: azure/webapps-deploy@v3
-        with:
-          app-name: ${{ env.AZURE_WEBAPP_NAME }}
-          images: ${{ env.DOCKERHUB_IMAGE }}:${{ github.sha }}
-
+        name: Deploy container to Azure App Service
+  uses: azure/webapps-deploy@v3
+  with:
+    app-name: ${{ env.AZURE_WEBAPP_NAME }}
+    resource-group: ${{ env.AZURE_RESOURCE_GROUP }}
+    images: ${{ env.DOCKERHUB_IMAGE }}:${{ github.sha }}
       - name: Verify live health endpoint
         run: |
           HEALTH_URL="https://${AZURE_WEBAPP_NAME}.azurewebsites.net/api/health"
