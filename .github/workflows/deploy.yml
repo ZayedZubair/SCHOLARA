@@ -1,95 +1,180 @@
 ```yaml
 name: SCHOLARA CD - Build, Publish and Deploy
-
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
+name: SCHOLARA CD - Azure Deployment
+ 
+ 
+ on:
+ on:
+   push:
+   push:
+ @@ -11,85 +11,85 @@ permissions:
+   contents: read
+   contents: read
+ 
+ 
+ jobs:
+ jobs:
   build-and-deploy:
-    runs-on: ubuntu-latest
-
-    steps:
+  deploy:
+     runs-on: ubuntu-latest
+     runs-on: ubuntu-latest
+ 
+ 
+     steps:
+     steps:
       # 1. Get project code
+      # Step 1: Checkout code
       - name: Checkout repository
-        uses: actions/checkout@v4
-
+      - name: Checkout Repository
+         uses: actions/checkout@v4
+         uses: actions/checkout@v4
+ 
+ 
       # 2. Set up Python
+      # Step 2: Setup Python
       - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
+      - name: Setup Python
+         uses: actions/setup-python@v5
+         uses: actions/setup-python@v5
+         with:
+         with:
+           python-version: "3.12"
+           python-version: "3.12"
+ 
+ 
       # 3. Install dependencies and test backend
+      # Step 3: Install and test backend
       - name: Install dependencies and run tests
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pytest -v tests/
-
+      - name: Install Dependencies and Test
+         run: |
+         run: |
+           python -m pip install --upgrade pip
+           python -m pip install --upgrade pip
+           pip install -r requirements.txt
+           pip install -r requirements.txt
+           pytest -v tests/
+           pytest -v tests/
+ 
+ 
       # 4. Set up Node.js
+      # Step 4: Setup Node.js
       - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
+      - name: Setup Node.js
+         uses: actions/setup-node@v4
+         uses: actions/setup-node@v4
+         with:
+         with:
+           node-version: "22"
+           node-version: "22"
+ 
+ 
       # 5. Build frontend
+      # Step 5: Build frontend
       - name: Build frontend
-        run: |
-          npm install
-          npm run lint
-          npm run build
-
+      - name: Build Frontend
+         run: |
+         run: |
+           npm install
+           npm install
+           npm run lint
+           npm run lint
+           npm run build
+           npm run build
+ 
+ 
       # 6. Login to Docker Hub
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
+      # Step 6: Docker Hub login
+       - name: Login to Docker Hub
+       - name: Login to Docker Hub
+         uses: docker/login-action@v3
+         uses: docker/login-action@v3
+         with:
+         with:
+           username: ${{ secrets.DOCKERHUB_USERNAME }}
+           username: ${{ secrets.DOCKERHUB_USERNAME }}
+           password: ${{ secrets.DOCKERHUB_TOKEN }}
+           password: ${{ secrets.DOCKERHUB_TOKEN }}
+ 
+ 
       # 7. Build and publish Docker image
+      # Step 7: Build and push image
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: |
+      - name: Build and Push Docker Image
+         uses: docker/build-push-action@v6
+         uses: docker/build-push-action@v6
+         with:
+         with:
+           context: .
+           context: .
+           push: true
+           push: true
+           tags: |
+           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/scholara:${{ github.sha }}
+            zayedzubair/scholara:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/scholara:latest
-
+            zayedzubair/scholara:${{ github.sha }}
+ 
+ 
       # 8. Login to Azure
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
-
+      # Step 8: Azure login
+       - name: Login to Azure
+       - name: Login to Azure
+         uses: azure/login@v2
+         uses: azure/login@v2
+         with:
+         with:
+           creds: ${{ secrets.AZURE_CREDENTIALS }}
+           creds: ${{ secrets.AZURE_CREDENTIALS }}
+ 
+ 
       # 9. Deploy Docker image to Azure
+      # Step 9: Deploy to Azure
       - name: Deploy to Azure Web App
-        uses: azure/webapps-deploy@v3
-        with:
+      - name: Deploy SCHOLARA to Azure
+         uses: azure/webapps-deploy@v3
+         uses: azure/webapps-deploy@v3
+         with:
+         with:
           app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
+          app-name: scholara-zayed
           images: ${{ secrets.DOCKERHUB_USERNAME }}/scholara:${{ github.sha }}
-
+          images: zayedzubair/scholara:${{ github.sha }}
+ 
+ 
       # 10. Verify website availability
+      # Step 10: Verify deployment
       - name: Verify deployment
-        run: |
-          URL="https://scholara-zayed-f0hzeefheegrcbbf.centralindia-01.azurewebsites.net"
-
-          for i in $(seq 1 18); do
-            if curl -fsS "$URL" -o /dev/null; then
+      - name: Verify Website
+         run: |
+         run: |
+           URL="https://scholara-zayed-f0hzeefheegrcbbf.centralindia-01.azurewebsites.net"
+           URL="https://scholara-zayed-f0hzeefheegrcbbf.centralindia-01.azurewebsites.net"
+ 
+ 
+           for i in $(seq 1 18); do
+           for i in $(seq 1 18); do
+             if curl -fsS "$URL" -o /dev/null; then
+             if curl -fsS "$URL" -o /dev/null; then
               echo "SCHOLARA deployment verified successfully!"
-              exit 0
-            fi
-
+              echo "SCHOLARA is running successfully!"
+               exit 0
+               exit 0
+             fi
+             fi
+ 
+ 
             echo "Waiting for application to start..."
-            sleep 10
-          done
-
+            echo "Waiting for website..."
+             sleep 10
+             sleep 10
+           done
+           done
+ 
+ 
           echo "Website did not become available."
-          exit 1
-```
+          echo "Deployment verification failed."
+           exit 1
+           exit 1
+ ```
+ ```
