@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#101216"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#303640" stroke-width="2.5"/>
+  <!-- Geometric diamond academic crest -->
+  <path d="M32 10L41 19L32 25L23 19L32 10Z" fill="#A7E8D2"/>
+  <!-- Open book left & right wings -->
+  <path d="M12 26C19 25 26 27 32 32V49C26 44 19 42 12 43V26Z" stroke="#F5F5F5" stroke-width="2.8" stroke-linejoin="round" fill="#191D25"/>
+  <path d="M52 26C45 25 38 27 32 32V49C38 44 45 42 52 43V26Z" stroke="#A7E8D2" stroke-width="2.8" stroke-linejoin="round" fill="#191D25"/>
+  <!-- Spine accent -->
+  <path d="M32 32V49" stroke="#A7E8D2" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,6 @@
+{
+  "name": "StudentHub | Smart Student Management",
+  "description": "Full-stack student management platform with cinematic academic interface, attendance tracking, reports, and DevOps deployment readiness for Microsoft Azure.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

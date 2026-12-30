@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.github
+__pycache__
+*.pyc
+.pytest_cache
+data/*.db
+data/*.db-wal
+data/*.db-shm
+.env
+*.log
+.DS_Store
