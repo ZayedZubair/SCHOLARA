@@ -74,6 +74,3 @@ jobs:
           echo "Checking SCHOLARA deployment..."
           curl -f "https://${AZURE_WEBAPP_NAME}.azurewebsites.net" --retry 6 --retry-delay 10
 
-    post:
-      success:
-        description: "SCHOLARA deployment completed successfully."
