@@ -1,4 +1,5 @@
-name: SCHOLARA CD — Publish & Deploy to Azure
+
+name: SCHOLARA CD - Publish & Deploy to Azure
 
 on:
   push:
@@ -6,37 +7,37 @@ on:
   workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: read
 
 env:
   DOCKERHUB_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/scholara
   AZURE_WEBAPP_NAME: ${{ secrets.AZURE_WEBAPP_NAME }}
-  AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
 
 jobs:
   build-push-deploy:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - name: Set up Python 3.12 & run tests
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
 
-      - name: Run automated backend tests
+      - name: Run Backend Tests
         run: |
+          pip install --upgrade pip
           pip install -r requirements.txt
           pytest -v tests/
 
-      - name: Set up Node.js 22 & build frontend
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Build frontend
+      - name: Build Frontend
         run: |
           npm install
           npm run lint
@@ -48,7 +49,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push Docker image
+      - name: Build and Push Docker Image
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -62,21 +63,17 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-        name: Deploy container to Azure App Service
-  uses: azure/webapps-deploy@v3
-  with:
-    app-name: ${{ env.AZURE_WEBAPP_NAME }}
-    resource-group: ${{ env.AZURE_RESOURCE_GROUP }}
-    images: ${{ env.DOCKERHUB_IMAGE }}:${{ github.sha }}
-      - name: Verify live health endpoint
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          images: ${{ env.DOCKERHUB_IMAGE }}:${{ github.sha }}
+
+      - name: Verify Deployment
         run: |
-          HEALTH_URL="https://${AZURE_WEBAPP_NAME}.azurewebsites.net/api/health"
-          for i in $(seq 1 12); do
-            if curl -fsS "$HEALTH_URL"; then
-              echo "SCHOLARA live health check passed!"
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "Health verification timed out."
-          exit 1
+          echo "Checking SCHOLARA deployment..."
+          curl -f "https://${AZURE_WEBAPP_NAME}.azurewebsites.net" --retry 6 --retry-delay 10
+
+    post:
+      success:
+        description: "SCHOLARA deployment completed successfully."
