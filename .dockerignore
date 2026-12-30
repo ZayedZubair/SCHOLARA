@@ -11,3 +11,7 @@ data/*.db-shm
 .env
 *.log
 .DS_Store
+.venv
+venv
+.env*
+!.env.example
