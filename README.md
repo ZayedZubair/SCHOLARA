@@ -2,109 +2,163 @@
 
 *Where Academic Excellence Meets Innovation.*
 
-Designed & Developed by **Zayed Zubair**
+**Designed & Developed by Zayed Zubair**
 
 ---
 
 ## Overview
-**SCHOLARA** is a full-stack Academic Management System built as a university Cloud Computing & DevOps project. It features separate role-isolated **Admin** and **Student** portals, real-time SQLite persistence, Chart.js analytics, Docker containerization, automated testing, and dual CI/CD pipelines (Jenkins + GitHub Actions) targeting the same Microsoft Azure App Service instance.
+
+**SCHOLARA** is a full-stack Academic Management System developed as a university Cloud Computing and DevOps project.
+
+It provides separate, role-based Admin and Student portals, persistent SQLite database integration, interactive Chart.js analytics, automated testing, Docker containerization, and two independent CI/CD pipelines using Jenkins and GitHub Actions.
+
+The application is deployed on Microsoft Azure App Service, demonstrating the integration of modern web development and cloud-based DevOps practices.
 
 ## Key Features
-- **Cinematic Landing Page**: Full-screen parallax campus hero, sticky blur navbar, About SCHOLARA, 3 core academic modules, institutional benefits, workflow timeline, animated database counters, contact form, CTA, and branded footer.
-- **Role-Based Authentication**: Separate Admin and Student sign-in routing with password hashing (`scrypt` in Node preview, Werkzeug in Flask), HttpOnly session cookies, Bearer token support, and password visibility toggle.
-- **Admin Dashboard (`/dashboard`)**: KPI cards, Chart.js enrollment/attendance/department charts, student CRUD (`/students`, `/students/new`), attendance management (`/attendance`), reports & CSV export (`/reports`), and settings (`/settings`).
-- **Student Dashboard (`/student`)**: Private self-service portal showing only the logged-in student's profile, Student ID, GPA, courses/grades, personal attendance summary, recent activity, and mark-as-read notifications. Strictly blocked (`403 Forbidden`) from Admin routes and other students' records.
 
-## Demonstration Accounts
-Both demo accounts are seeded idempotently with securely hashed passwords (no duplicates on restart):
-- **Admin Demo**: `zayedadmin@edu.pk` / `Admin@123` (role: `admin`)
-- **Student Demo**: `student@edu.pk` / `Student@123` (role: `student`, Ayesha Khan, linked to `IMS-2026-001`)
+- **Cinematic Landing Page:** Full-screen parallax campus hero, sticky navigation bar, About SCHOLARA section, academic modules, institutional benefits, workflow timeline, animated database counters, contact form, call-to-action section, and branded footer.
 
-Use the **Admin Demo** and **Student Demo** buttons on `/login` to auto-fill credentials quickly. Override credentials in production via `DEMO_ADMIN_*` and `DEMO_STUDENT_*` environment variables.
+- **Role-Based Authentication:** Separate Admin and Student authentication, secure password hashing, HttpOnly session cookies, Bearer token support, and role-based access control.
 
-## Local Execution
-### Integrated Preview Server (Node.js + Vite + SQLite)
-```bash
-npm install
-npm run dev
-```
-Open `http://localhost:3000`.
+- **Admin Dashboard (`/dashboard`):** KPI cards, interactive enrollment, attendance and department charts, student management, attendance management, academic reports, CSV export, and application settings.
 
-### Python Flask + Built Frontend
-```bash
-npm run build
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python backend/app.py
-```
+- **Student Dashboard (`/student`):** Personalized student profile, Student ID, GPA, courses and grades, attendance summary, recent activity, and notification management.
+
+- **Data Security:** Restricted administrative access, student data isolation, authentication validation, and authorization checks to protect academic information.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Backend | Python, Flask |
+| Database | SQLite |
+| Data Visualization | Chart.js |
+| Automated Testing | Pytest |
+| Version Control | Git |
+| Source Code Management | GitHub |
+| Containerization | Docker |
+| Container Registry | Docker Hub |
+| CI/CD Platform | Jenkins |
+| Automation Platform | GitHub Actions |
+| Cloud Hosting | Microsoft Azure App Service |
 
 ## Automated Testing
-```bash
-source .venv/bin/activate
-pytest -v tests/
-```
-Tests verify homepage/health endpoint, idempotent demo account seeding, login validation, strict Student vs Admin RBAC isolation (`403`), Student CRUD, and attendance duplicate prevention (`409`).
+
+SCHOLARA uses **Pytest** to validate important application functionality.
+
+The testing process covers:
+
+- Homepage and application health endpoint.
+- Demo account initialization.
+- Authentication and login validation.
+- Admin and Student role-based access isolation.
+- Student record management.
+- Attendance validation.
+- Duplicate attendance prevention.
+
+Automated testing helps identify application issues before deployment.
 
 ## Branch & Pull Request Workflow
-1. Create a feature branch: `git checkout -b feat/your-change`
-2. Commit changes and push: `git push -u origin feat/your-change`
-3. Open a Pull Request into `main` — `.github/workflows/ci.yml` automatically runs Pytest, TypeScript check, Vite build, and Docker build validation.
-4. Merging into `main` triggers deployment via both GitHub Actions (`.github/workflows/deploy.yml`) and Jenkins (`Jenkinsfile`).
 
-### Demonstrating Pipeline Failure & Recovery
-1. Introduce a failing assertion or lint error on a branch and push to GitHub.
-2. Observe Jenkins / GitHub Actions halt cleanly at the test or build stage without overwriting the healthy production container.
-3. Revert or fix the error, commit, and push — the pipeline passes and deploys the recovered image automatically.
+The project follows a Git-based development workflow to manage source code changes and maintain development history.
 
-## Docker Build & Run
-```bash
-docker build -t <your-dockerhub-user>/scholara:latest .
+1. Create feature branches for individual changes.
+2. Commit changes using meaningful commit messages.
+3. Push feature branches to GitHub.
+4. Create Pull Requests for code integration.
+5. Review and merge approved changes into the main branch.
+6. Run automated validation through GitHub Actions.
+7. Trigger application deployment through the configured CI/CD pipelines.
 
-docker run -d \
-  --name scholara \
-  -p 3000:3000 \
-  -v scholara_data:/app/data \
-  -e SECRET_KEY="<random-64-char-hex>" \
-  <your-dockerhub-user>/scholara:latest
+## CI/CD Implementation
 
-curl http://localhost:3000/api/health
-```
+SCHOLARA implements two independent CI/CD pipelines targeting the same Microsoft Azure application.
 
-> Note: No Docker Hub image, Jenkins instance, or Azure App Service has been provisioned automatically from this workspace. Follow the steps below with your own accounts.
+### 1. Jenkins CI/CD Pipeline
 
-## Microsoft Azure App Service Deployment
-1. **Create Resource Group & Plan**
-   ```bash
-   az login
-   az group create --name rg-scholara --location eastus
-   az appservice plan create --name plan-scholara --resource-group rg-scholara --is-linux --sku B1
-   ```
-2. **Create Web App for Containers**
-   ```bash
-   az webapp create \
-     --resource-group rg-scholara \
-     --plan plan-scholara \
-     --name <unique-scholara-webapp> \
-     --deployment-container-image-name <your-dockerhub-user>/scholara:latest
-   ```
-3. **Configure App Settings**
-   ```bash
-   az webapp config appsettings set \
-     --resource-group rg-scholara \
-     --name <unique-scholara-webapp> \
-     --settings \
-       WEBSITES_PORT=3000 \
-       WEBSITES_ENABLE_APP_SERVICE_STORAGE=true \
-       SECRET_KEY="<random-64-char-hex>" \
-       DEMO_ADMIN_PASSWORD="<production-admin-password>" \
-       DEMO_STUDENT_PASSWORD="<production-student-password>"
-   ```
-4. **Configure CI/CD Secrets**
-   - **GitHub Actions Secrets**: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `AZURE_WEBAPP_NAME`, `AZURE_RESOURCE_GROUP`, `AZURE_CREDENTIALS`
-   - **Jenkins Credentials**: `dockerhub-credentials`, `azure-service-principal`, `azure-resource-group`, `azure-webapp-name` + env vars `DOCKERHUB_USERNAME`, `AZURE_TENANT_ID`
+The Jenkins pipeline automates the following stages:
+
+1. Source Code Checkout
+2. Dependency Installation
+3. Automated Testing
+4. Application Build
+5. Docker Image Build
+6. Docker Image Publishing
+7. Microsoft Azure Deployment
+8. Deployment Verification
+
+### 2. GitHub Actions CI/CD Pipeline
+
+GitHub Actions provides a second automated pipeline with the following stages:
+
+1. Workflow Trigger
+2. Dependency Installation
+3. Automated Testing
+4. Application Build and Validation
+5. Docker Image Build
+6. Docker Image Publishing
+7. Microsoft Azure Deployment
+8. Deployment Verification
+
+Both pipelines are designed to automate the software delivery process and deploy the same SCHOLARA application.
+
+## Deployment Testing and Recovery
+
+The project incorporates deployment validation and troubleshooting practices to improve application reliability.
+
+The CI/CD implementation supports:
+
+- Automated build and test validation.
+- Detection of unsuccessful pipeline stages.
+- Inspection of pipeline execution logs.
+- Correction of application and build errors.
+- Re-execution of pipelines after fixes.
+- Verification of successful application deployment.
+
+## Cloud Deployment
+
+SCHOLARA is hosted on **Microsoft Azure App Service** using a Docker-based deployment architecture.
+
+The deployment demonstrates:
+
+- Cloud-based application hosting.
+- Containerized application delivery.
+- Automated CI/CD integration.
+- Public application accessibility.
+- Deployment verification and maintenance.
+
+## Project Objectives
+
+The main objectives of SCHOLARA are:
+
+- Develop a functional academic management platform.
+- Implement role-based application access.
+- Integrate frontend, backend, and database technologies.
+- Apply Git and GitHub version control practices.
+- Understand Docker-based application containerization.
+- Implement Jenkins and GitHub Actions CI/CD pipelines.
+- Deploy the application to Microsoft Azure.
+- Understand automated testing, cloud deployment, and application maintenance.
+
+## Project Information
+
+**Project Name:** SCHOLARA — Academic Management Platform
+
+**Project Domain:** Cloud Computing and DevOps
+
+**Project Type:** University Practical Project
+
+**Developer:** Zayed Zubair
+
+**Cloud Platform:** Microsoft Azure
+
+**CI/CD Tools:** Jenkins and GitHub Actions
 
 ---
 
-© 2026 **SCHOLARA**. All Rights Reserved.
-Designed & Developed by **Zayed Zubair**.
+*SCHOLARA — Where Academic Excellence Meets Innovation.*
+
+© 2026 SCHOLARA. All Rights Reserved.
+
+**Designed & Developed by Zayed Zubair.**
