@@ -10,6 +10,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout Source Code') {
             steps {
                 checkout scm
@@ -65,6 +66,7 @@ pipeline {
                 )]) {
                     sh '''
                         set +x
+
                         echo "$DOCKER_TOKEN" | docker login \
                           -u "$DOCKER_USER" --password-stdin
 
@@ -102,7 +104,7 @@ pipeline {
                             az webapp config container set \
                               --name scholara-zayed \
                               --resource-group scholara-zayed_group \
-                              --docker-custom-image-name "zayedzubair/scholara:'"$IMAGE_TAG"'"
+                              --docker-custom-image-name zayedzubair/scholara:latest
 
                             az webapp config appsettings set \
                               --name scholara-zayed \
